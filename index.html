@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Productivity JABIL DR</title>
+    <!-- Google Fonts: Inter para un look moderno -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome para iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="style.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.0.0"></script>
+</head>
+<body>
+    <div class="app-container">
+        
+        <!-- SIDEBAR -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo-box">JB</div>
+                <h2>Jabil DR</h2>
+            </div>
+            
+            <nav class="sidebar-nav">
+                <button class="nav-btn active" data-target="dashboard-view">
+                    <i class="fa-solid fa-chart-line"></i> Dashboard General
+                </button>
+                <button class="nav-btn" data-target="registro-view">
+                    <i class="fa-solid fa-plus-circle"></i> Registrar Productividad
+                </button>
+                <button class="nav-btn" data-target="grafica-view">
+                    <i class="fa-solid fa-chart-bar"></i> Gráfica
+                </button>
+                <button class="nav-btn" data-target="tecnicos-view">
+                    <i class="fa-solid fa-users-gear"></i> Gestionar Técnicos
+                </button>
+            </nav>
+
+            <div class="sidebar-footer">
+                <div class="status-indicator">
+                    <span class="dot live"></span> Modo Online (Firebase)
+                </div>
+            </div>
+        </aside>
+
+        <!-- MAIN LAYOUT -->
+        <main class="main-content">
+        <!-- TOP BAR -->
+        <header class="topbar glass-panel" style="padding-bottom: 20px; margin-bottom: 20px;">
+            <div class="topbar-content" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:20px;">
+                <div style="flex: 1 1 250px;">
+                    <h2 style="font-size: 1.5rem; margin-bottom: 4px;"><i class="fa-solid fa-cloud"></i> Registro en la Nube</h2>
+                    <p id="current-date" style="color: var(--text-muted); font-size: 0.9rem; margin-top: 0;"></p>
+                </div>
+                
+                <!-- Date Filters para Periodos -->
+                <div class="date-filters" style="display:flex; gap:10px; align-items:center; background:var(--bg-secondary); padding:8px 12px; border-radius:var(--radius-md); border:1px solid var(--glass-border); box-shadow:inset 0 2px 4px rgba(0,0,0,0.05); flex: 1 1 300px; justify-content: center;">
+                    <label style="margin:0; font-size:0.85rem;"><i class="fa-solid fa-calendar-days" style="margin-right:5px; color:var(--accent-secondary);"></i> Desde</label>
+                    <input type="date" id="filter-date-start" style="padding:6px; font-size:0.85rem; background:transparent; border:1px solid var(--theme-alpha-05); color:var(--text-main); border-radius:4px; max-width:130px; cursor:pointer;">
+                    
+                    <label style="margin:0; font-size:0.85rem; margin-left: 5px;">Hasta</label>
+                    <input type="date" id="filter-date-end" style="padding:6px; font-size:0.85rem; background:transparent; border:1px solid var(--theme-alpha-05); color:var(--text-main); border-radius:4px; max-width:130px; cursor:pointer;">
+                </div>
+
+                <!-- Indicadores Rápidos -->
+                <div class="quick-stats" style="flex: 1 1 300px; justify-content:flex-end; display:flex; gap:12px; align-items:center;">
+                    <button id="theme-toggle" class="btn-primary" style="margin:0; padding:10px 15px; background:transparent; color:var(--text-main); border:1px solid var(--glass-border); width:auto;">
+                        <i class="fa-solid fa-moon"></i> 
+                    </button>
+                    <button id="btn-export-excel" class="btn-primary" style="margin:0; padding:10px 15px; font-size:0.9rem; background:#10b981; color:#fff; width:auto;">
+                        <i class="fa-solid fa-file-excel"></i> CSV
+                    </button>
+                    <div class="stat-card" style="padding:8px 15px; min-width:auto; margin:0; display:flex; align-items:center; gap:12px;">
+                        <div class="stat-icon purple" style="width:36px; height:36px; font-size:1.1rem;"><i class="fa-solid fa-microchip"></i></div>
+                        <div class="stat-info">
+                            <span class="stat-label" style="font-size:0.75rem;">Total</span>
+                            <span class="stat-value" id="total-hoy" style="font-size:1.2rem;">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+            <div class="views-container">
+                
+                <!-- VISTA: DASHBOARD -->
+                <section id="dashboard-view" class="view active">
+                    <div class="glass-panel table-container">
+                        <table class="productivity-table">
+                            <thead>
+                                <tr id="table-header-row">
+                                    <th>Cargando...</th>
+                                </tr>
+                            </thead>
+                            <tbody id="dashboard-table-body">
+                                <!-- Dynamic rows via JS -->
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <!-- VISTA: REGISTRO -->
+                <section id="registro-view" class="view">
+                    <div class="glass-panel form-panel">
+                        <h2>Registrar Productividad</h2>
+                        <p class="panel-desc">Añade reparaciones al turno correspondiente.</p>
+                        
+                        <form id="registro-form">
+                            <div class="form-group">
+                                <label for="tech-select">Técnico:</label>
+                                <select id="tech-select" required>
+                                    <option value="" disabled selected>Selecciona un técnico</option>
+                                    <!-- Dynamic -->
+                                </select>
+                            </div>
+
+                            <div class="form-group">
+                                    <label>Asignación de Hora:</label>
+                                    <div style="background: rgba(0,0,0,0.3); border: 1px solid var(--glass-border); padding: 12px; border-radius: var(--radius-md); text-align: center; color: var(--accent-secondary); font-weight: bold; font-family: monospace; font-size: 1.1rem; letter-spacing: 1px;" id="live-clock-display">
+                                        Calculando...
+                                    </div>
+                                    <small style="color:var(--text-muted); display:block; margin-top:4px;">Se registra con la Hora Real Automática</small>
+                            </div>
+
+                            <div class="form-group scanner-group">
+                                <label for="scanner-input">Escáner de Código de Barras (opcional):</label>
+                                <div class="scanner-wrapper">
+                                    <i class="fa-solid fa-barcode"></i>
+                                    <input type="text" id="scanner-input" placeholder="Escanea la unidad aquí..." autocomplete="off">
+                                </div>
+                                <small style="color:var(--text-muted);display:block;margin-top:6px;">*Al escanear y presionar Enter, se sumará +1 unidad automáticamente.</small>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="repairs-input">Cantidad Manual:</label>
+                                <div class="number-input-wrapper" style="margin-bottom:10px;">
+                                    <button type="button" class="num-btn decrease"><i class="fa-solid fa-minus"></i></button>
+                                    <input type="number" id="repairs-input" min="1" value="1" required>
+                                    <button type="button" class="num-btn increase"><i class="fa-solid fa-plus"></i></button>
+                                </div>
+                                
+                            <button type="submit" class="btn-primary">
+                                <i class="fa-solid fa-floppy-disk"></i> Guardar Registro Manual
+                            </button>
+                        </form>
+                    </div>
+                </section>
+
+                 <section id="grafica-view" class="view">
+                    <div class="glass-panel" style="padding: 30px;">
+                        <h2>Rendimiento Global - Hora por Hora</h2>
+                        <p class="panel-desc">Suma de la productividad de todos los técnicos a lo largo del día.</p>
+                        <div style="position: relative; height: 50vh; width: 100%; margin-top: 20px;">
+                            <canvas id="productivityChart"></canvas>
+                        </div>
+                    </div>
+                 </section>
+
+                <!-- VISTA: TECNICOS -->
+                 <section id="tecnicos-view" class="view">
+                    <div class="glass-panel form-panel" style="max-width: 800px;">
+                        <h2>Gestión de Técnicos</h2>
+                        <p class="panel-desc">Añade o edita a los reparadores del dashboard.</p>
+                        
+                        <form id="add-tech-form" style="margin-bottom: 30px; display: flex; gap: 15px; align-items: flex-end;">
+                            <div class="form-group" style="margin-bottom: 0; flex: 1;">
+                                <label>ID (Ej: JB-123)</label>
+                                <input type="text" id="new-tech-id" required style="width: 100%; background: rgba(0,0,0,0.2); border: 1px solid var(--glass-border); color: #fff; padding: 12px; border-radius: var(--radius-md);">
+                            </div>
+                            <div class="form-group" style="margin-bottom: 0; flex: 2;">
+                                <label>Nombre Completo</label>
+                                <input type="text" id="new-tech-name" required style="width: 100%; background: rgba(0,0,0,0.2); border: 1px solid var(--glass-border); color: #fff; padding: 12px; border-radius: var(--radius-md);">
+                            </div>
+                            <div class="form-group" style="margin-bottom: 0; flex: 1;">
+                                <label>PIN Confidencial</label>
+                                <input type="password" id="new-tech-pin" required maxlength="6" style="width: 100%; background: rgba(0,0,0,0.2); border: 1px solid var(--glass-border); color: #fff; padding: 12px; border-radius: var(--radius-md);" placeholder="Ej: 1234">
+                            </div>
+                            <button id="btn-add-tech" type="submit" class="btn-primary" style="margin: 0; width: auto; padding: 12px 20px;"><i class="fa-solid fa-plus"></i></button>
+                        </form>
+
+                        <div class="table-container">
+                            <table class="productivity-table" id="tech-admin-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Nombre</th>
+                                        <th>PIN</th>
+                                        <th>Acción</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="tech-admin-body">
+                                    <!-- Dynamic Techs -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                 </section>
+
+            </div>
+        </main>
+    </div>
+
+    <!-- Admin Auth Modal -->
+    <div id="admin-auth-modal" class="modal-overlay">
+        <div class="glass-panel modal-content">
+            <h2 style="color: var(--accent-primary);"><i class="fa-solid fa-lock" style="margin-right:8px;"></i> Acceso Restringido</h2>
+            <p id="auth-modal-desc" style="color: var(--text-muted); margin-bottom: 20px;">Ingresa la clave maestra para esta área.</p>
+            <input type="password" id="admin-password-input" placeholder="Ingresa tu contraseña..." style="margin-bottom:20px; text-align:center; font-size:1.2rem; letter-spacing: 2px;">
+            <div style="display:flex; gap:10px;">
+                <button id="btn-auth-cancel" class="num-btn decrease" style="flex:1; background:var(--theme-alpha-05); border-radius:var(--radius-md);">Cancelar</button>
+                <button id="btn-auth-submit" class="btn-primary" style="flex:1; margin:0;">Desbloquear</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Tech PIN Modal -->
+    <div id="tech-auth-modal" class="modal-overlay">
+        <div class="glass-panel modal-content">
+            <h2 style="color: var(--accent-secondary);"><i class="fa-solid fa-user-shield" style="margin-right:8px;"></i> Identidad del Técnico</h2>
+            <p id="tech-auth-desc" style="color: var(--text-muted); margin-bottom: 20px;">Ingresa tu PIN confidencial.</p>
+            <input type="password" id="tech-password-input" placeholder="Tu PIN..." style="margin-bottom:20px; text-align:center; font-size:1.2rem; letter-spacing: 2px;" inputmode="numeric">
+            <div style="display:flex; gap:10px;">
+                <button id="btn-tech-cancel" class="num-btn decrease" style="flex:1; background:var(--theme-alpha-05); border-radius:var(--radius-md);">Cancelar</button>
+                <button id="btn-tech-submit" class="btn-primary" style="flex:1; margin:0;">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase SDK (Compat mode) -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.1/firebase-database-compat.js"></script>
+
+    <script>
+        // CONFIGURACIÓN DE FIREBASE
+        const firebaseConfig = {
+            apiKey: "REEMPLAZAR_CON_TU_API_KEY",
+            authDomain: "TU_PROYECTO.firebaseapp.com",
+            databaseURL: "https://TU_PROYECTO-default-rtdb.firebaseio.com",
+            projectId: "TU_PROYECTO",
+            storageBucket: "TU_PROYECTO.appspot.com",
+            messagingSenderId: "TU_SENDER_ID",
+            appId: "TU_APP_ID"
+        };
+
+        if (firebaseConfig.apiKey !== "REEMPLAZAR_CON_TU_API_KEY") {
+            firebase.initializeApp(firebaseConfig);
+            window.db = firebase.database();
+        } else {
+            console.warn("Firebase no configurado. Se usará almacenamiento local.");
+            window.db = null;
+        }
+    </script>
+    <script src="app.js"></script>
+</body>
+</html>
